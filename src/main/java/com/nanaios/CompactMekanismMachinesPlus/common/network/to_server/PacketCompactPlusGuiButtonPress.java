@@ -43,7 +43,7 @@ public class PacketCompactPlusGuiButtonPress implements IMekanismPacket {
                 MenuProvider provider = tileButton.getProvider(tile, extra);
                 if (provider != null) {
                     //Ensure valid data
-                    NetworkHooks.openScreen(player, provider, buf -> {
+                    NetworkHooks.openGui(player, provider, buf -> {
                         buf.writeBlockPos(tilePosition);
                         buf.writeVarInt(extra);
                     });

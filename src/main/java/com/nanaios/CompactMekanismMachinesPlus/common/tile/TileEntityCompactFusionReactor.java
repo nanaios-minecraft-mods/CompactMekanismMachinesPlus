@@ -70,7 +70,13 @@ public class TileEntityCompactFusionReactor extends TileEntityCompactPlusBase im
 
     public static final String HEAT_TAB = "heat";
     public static final String FUEL_TAB = "fuel";
-    public static final String STATS_TAB = FusionReactorMultiblockData.STATS_TAB;
+    public static final String STATS_TAB = "stats";
+
+    //Mekanism 10.2 (MC 1.18.2) has no config options for these, so use the values that later versions use as their defaults
+    public static final long MAX_FUEL = 1_000;
+    public static final int WATER_PER_INJECTION = 1_000 * 1_000;
+    public static final long STEAM_PER_INJECTION = 100L * WATER_PER_INJECTION;
+    public static final FloatingLong MAX_ENERGY = FloatingLong.createConst(1_000_000_000);
 
     public static final int MAX_INJECTION = 98;//this is the effective cap in the GUI, as text field is limited to 2 chars
     //Reaction characteristics
@@ -124,8 +130,8 @@ public class TileEntityCompactFusionReactor extends TileEntityCompactPlusBase im
     @ContainerSync(tags = {FUEL_TAB, HEAT_TAB, STATS_TAB})
     private long lastBurned;
 
-    private int maxWater = injectionRate * MekanismGeneratorsConfig.generators.fusionWaterPerInjection.get();
-    private long maxSteam = injectionRate * MekanismGeneratorsConfig.generators.fusionSteamPerInjection.get();
+    private int maxWater = injectionRate * WATER_PER_INJECTION;
+    private long maxSteam = injectionRate * STEAM_PER_INJECTION;
 
     private InputInventorySlot reactorSlot;
 
@@ -137,7 +143,7 @@ public class TileEntityCompactFusionReactor extends TileEntityCompactPlusBase im
     public TileEntityCompactFusionReactor(BlockPos pos, BlockState state) {
         super(CompactPlusBlocks.COMPACT_FUSION_REACTOR, pos, state);
 
-        addCapabilityResolver(BasicCapabilityResolver.constant(Capabilities.LASER_RECEPTOR, this));
+        addCapabilityResolver(BasicCapabilityResolver.constant(Capabilities.LASER_RECEPTOR_CAPABILITY, this));
 
         configComponent = new TileComponentConfig(this,TransmissionType.ITEM, TransmissionType.GAS,TransmissionType.FLUID,TransmissionType.ENERGY);
 
@@ -267,7 +273,7 @@ public class TileEntityCompactFusionReactor extends TileEntityCompactPlusBase im
         if (!reactorSlot.isEmpty()) {
             ItemStack hohlraum = reactorSlot.getStack();
             if (hohlraum.getItem() instanceof ItemHohlraum) {
-                Optional<IGasHandler> capability = hohlraum.getCapability(Capabilities.GAS_HANDLER).resolve();
+                Optional<IGasHandler> capability = hohlraum.getCapability(Capabilities.GAS_HANDLER_CAPABILITY).resolve();
                 if (capability.isPresent()) {
                     IGasHandler gasHandlerItem = capability.get();
                     if (gasHandlerItem.getTanks() > 0) {
@@ -293,7 +299,7 @@ public class TileEntityCompactFusionReactor extends TileEntityCompactPlusBase im
 
     private void vaporiseHohlraum() {
         ItemStack hohlraum = reactorSlot.getStack();
-        Optional<IGasHandler> capability = hohlraum.getCapability(Capabilities.GAS_HANDLER).resolve();
+        Optional<IGasHandler> capability = hohlraum.getCapability(Capabilities.GAS_HANDLER_CAPABILITY).resolve();
         if (capability.isPresent()) {
             IGasHandler gasHandlerItem = capability.get();
             if (gasHandlerItem.getTanks() > 0) {
@@ -396,8 +402,8 @@ public class TileEntityCompactFusionReactor extends TileEntityCompactPlusBase im
     public void setInjectionRate(int rate) {
         if (injectionRate != rate) {
             injectionRate = rate;
-            maxWater = injectionRate * MekanismGeneratorsConfig.generators.fusionWaterPerInjection.get();
-            maxSteam = injectionRate * MekanismGeneratorsConfig.generators.fusionSteamPerInjection.get();
+            maxWater = injectionRate * WATER_PER_INJECTION;
+            maxSteam = injectionRate * STEAM_PER_INJECTION;
             if (getLevel() != null && !isRemote()) {
                 if (!waterTank.isEmpty()) {
                     waterTank.setStackSize(Math.min(waterTank.getFluidAmount(), waterTank.getCapacity()), Action.EXECUTE);
@@ -459,9 +465,9 @@ public class TileEntityCompactFusionReactor extends TileEntityCompactPlusBase im
     @Override
     public @Nullable IChemicalTankHolder<Gas, GasStack, IGasTank> getInitialGasTanks(IContentsListener listener) {
         ChemicalTankHelper<Gas, GasStack, IGasTank> builder = ChemicalTankHelper.forSideGasWithConfig(this::getDirection,this::getConfig);
-        builder.addTank(deuteriumTank = ChemicalTankBuilder.GAS.input(MekanismGeneratorsConfig.generators.fusionFuelCapacity.get(), gas -> gas == GeneratorsGases.DEUTERIUM.getChemical(),listener));
-        builder.addTank(tritiumTank = ChemicalTankBuilder.GAS.input(MekanismGeneratorsConfig.generators.fusionFuelCapacity.get(), gas -> gas == GeneratorsGases.TRITIUM.getChemical(),listener));
-        builder.addTank(fuelTank = ChemicalTankBuilder.GAS.input(MekanismGeneratorsConfig.generators.fusionFuelCapacity.get(), gas -> gas == GeneratorsGases.FUSION_FUEL.getChemical(),createSaveAndComparator()));
+        builder.addTank(deuteriumTank = ChemicalTankBuilder.GAS.input(MAX_FUEL, gas -> gas == GeneratorsGases.DEUTERIUM.getChemical(),listener));
+        builder.addTank(tritiumTank = ChemicalTankBuilder.GAS.input(MAX_FUEL, gas -> gas == GeneratorsGases.TRITIUM.getChemical(),listener));
+        builder.addTank(fuelTank = ChemicalTankBuilder.GAS.input(MAX_FUEL, gas -> gas == GeneratorsGases.FUSION_FUEL.getChemical(),createSaveAndComparator()));
         builder.addTank(steamTank = VariableCapacityChemicalTankBuilder.GAS.output(this::getMaxSteam, gas ->gas == MekanismGases.STEAM.getChemical(),listener));
 
         return builder.build();
@@ -485,7 +491,7 @@ public class TileEntityCompactFusionReactor extends TileEntityCompactPlusBase im
     @Override
     protected IEnergyContainerHolder getInitialEnergyContainers(IContentsListener listener) {
         EnergyContainerHelper builder = EnergyContainerHelper.forSideWithConfig(this::getDirection,this::getConfig);
-        builder.addContainer(energyContainer = MachineEnergyContainer.output(MekanismGeneratorsConfig.generators.fusionEnergyCapacity.get(),listener));
+        builder.addContainer(energyContainer = MachineEnergyContainer.output(MAX_ENERGY,listener));
         return builder.build();
     }
 

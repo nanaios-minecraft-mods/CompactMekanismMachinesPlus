@@ -65,6 +65,12 @@ public class TileEntityCompactThermoelectricBoiler extends TileEntityCompactPlus
 
     private static final double COOLANT_COOLING_EFFICIENCY = 0.4;
 
+    //Mekanism 10.2 (MC 1.18.2) has no config options for these, so use the values that later versions use as their defaults
+    private static final int WATER_PER_TANK = 16_000;
+    private static final long HEATED_COOLANT_PER_TANK = 256_000;
+    private static final long STEAM_PER_TANK = 160_000;
+    private static final long COOLED_COOLANT_PER_TANK = 256_000;
+
     //ボイラーの底面積。18 * 18
     public static final int BOILER_BASE_AREA = 324;
     //ボイラーの高さ
@@ -178,7 +184,8 @@ public class TileEntityCompactThermoelectricBoiler extends TileEntityCompactPlus
         updateHeatCapacitors(null);
         // handle coolant heat transfer
         if (!superheatedCoolantTank.isEmpty()) {
-            superheatedCoolantTank.getStack().ifAttributePresent(HeatedCoolant.class, coolantType -> {
+            HeatedCoolant coolantType = superheatedCoolantTank.getType().get(HeatedCoolant.class);
+            if (coolantType != null) {
                 long toCool = 471449600;// = Math.round(TileEntityCompactThermoelectricBoiler.COOLANT_COOLING_EFFICIENCY * superheatedCoolantTank.getStored());
 
                 double nowTemp = heatCapacitor.getTemperature();
@@ -194,7 +201,7 @@ public class TileEntityCompactThermoelectricBoiler extends TileEntityCompactPlus
                     heatCapacitor.handleHeat(heatEnergy);
                     superheatedCoolantTank.shrinkStack(toCool, Action.EXECUTE);
                 }
-            });
+            }
         }
         // handle water heat transfer
         if (getTotalTemperature() >= HeatUtils.BASE_BOIL_TEMP && !waterTank.isEmpty()) {
@@ -241,8 +248,8 @@ public class TileEntityCompactThermoelectricBoiler extends TileEntityCompactPlus
     public void setWaterVolume(int volume) {
         if (waterVolume != volume) {
             waterVolume = volume;
-            waterTankCapacity = volume * MekanismConfig.general.boilerWaterPerTank.get();
-            superheatedCoolantCapacity = volume * MekanismConfig.general.boilerHeatedCoolantPerTank.get();
+            waterTankCapacity = volume * WATER_PER_TANK;
+            superheatedCoolantCapacity = volume * HEATED_COOLANT_PER_TANK;
 
             waterTank.setStackSize(Math.min(waterTank.getFluidAmount(),waterTank.getCapacity()),Action.EXECUTE);
             superheatedCoolantTank.setStackSize(Math.min(superheatedCoolantTank.getStored(),superheatedCoolantTank.getCapacity()),Action.EXECUTE);
@@ -252,8 +259,8 @@ public class TileEntityCompactThermoelectricBoiler extends TileEntityCompactPlus
     public void setSteamVolume(int volume) {
         if (steamVolume != volume) {
             steamVolume = volume;
-            steamTankCapacity = volume * MekanismConfig.general.boilerSteamPerTank.get();
-            cooledCoolantCapacity = volume * MekanismConfig.general.boilerCooledCoolantPerTank.get();
+            steamTankCapacity = volume * STEAM_PER_TANK;
+            cooledCoolantCapacity = volume * COOLED_COOLANT_PER_TANK;
 
             steamTank.setStackSize(Math.min(steamTank.getStored(),steamTank.getCapacity()),Action.EXECUTE);
             cooledCoolantTank.setStackSize(Math.min(cooledCoolantTank.getStored(),cooledCoolantTank.getCapacity()),Action.EXECUTE);
