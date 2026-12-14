@@ -2,6 +2,7 @@ package com.nanaios.CompactMekanismMachinesPlus.common.tile;
 
 import com.nanaios.CompactMekanismMachinesPlus.common.CompactPlusNBTConstants;
 import com.nanaios.CompactMekanismMachinesPlus.common.registries.CompactPlusBlocks;
+import com.nanaios.CompactMekanismMachinesPlus.common.registries.CompactPlusDataComponents;
 import mekanism.api.*;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.chemical.IChemicalTank;
@@ -37,9 +38,12 @@ import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.NBTUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -265,16 +269,23 @@ public class TileEntityCompactThermoelectricBoiler extends TileEntityConfigurabl
     }
 
     public void setSuperHeatingElements(int count) {
-        superHeatingElements = Mth.clamp(count, 0, maxSuperHeatingElements);
-
-        setVolumes();
+        setShape(dispersersY, count);
     }
     public void setDispersersY(int y) {
+        setShape(y, superHeatingElements);
+    }
+
+    /**
+     * Sets the disperser height and the element count together, then resizes the tanks once. Setting them one at a time
+     * passes through an intermediate shape (for example the new height with the old element count) whose tanks can be smaller
+     * than both the old and the new shape, and resizing to it cuts the stored water and heated coolant.
+     */
+    public void setShape(int y, int count) {
         dispersersY = Mth.clamp(y, MIN_DISPERSERS_Y, MAX_DISPERSERS_Y);
         maxSuperHeatingElements = 256 * (dispersersY - 2);
         //Lowering the dispersers shrinks the room for heating elements. Without this clamp the old element count stayed,
         // the water volume went negative, and the water and heated coolant in the tanks were deleted.
-        superHeatingElements = Math.min(superHeatingElements, maxSuperHeatingElements);
+        superHeatingElements = Mth.clamp(count, 0, maxSuperHeatingElements);
 
         setVolumes();
     }
@@ -302,8 +313,8 @@ public class TileEntityCompactThermoelectricBoiler extends TileEntityConfigurabl
         //Restore the boiler shape before super loads the tank contents, so the tanks already have their saved capacity.
         // Restoring it afterward went through the default shape (y = 16, 256 elements) and cut the stored water and
         // heated coolant down to that shape's capacity on every world or chunk load.
-        NBTUtils.setIntIfPresent(nbt,CompactPlusNBTConstants.DISPERSERS_Y,this::setDispersersY);
-        NBTUtils.setIntIfPresent(nbt,CompactPlusNBTConstants.SUPER_HEATING_ELEMENTS,this::setSuperHeatingElements);
+        // (super reads it again through readSustainedData before it reads the tanks; with the same values that changes nothing.)
+        readShape(nbt);
 
         super.loadAdditional(nbt, provider);
 
@@ -313,12 +324,53 @@ public class TileEntityCompactThermoelectricBoiler extends TileEntityConfigurabl
 
     @Override
     public void saveAdditional(@NotNull CompoundTag nbtTags, @NotNull HolderLookup.Provider provider) {
+        //super writes the boiler shape through writeSustainedData
         super.saveAdditional(nbtTags, provider);
-        nbtTags.putInt(CompactPlusNBTConstants.DISPERSERS_Y,dispersersY);
-        nbtTags.putInt(CompactPlusNBTConstants.SUPER_HEATING_ELEMENTS, superHeatingElements);
 
         nbtTags.putFloat(SerializationConstants.SCALE, prevWaterScale);
         nbtTags.putFloat(SerializationConstants.SCALE_ALT, prevSteamScale);
+    }
+
+    //Mekanism uses these for the world save and for configuration cards.
+    @Override
+    public void writeSustainedData(HolderLookup.Provider provider, CompoundTag data) {
+        super.writeSustainedData(provider, data);
+        data.putInt(CompactPlusNBTConstants.DISPERSERS_Y, dispersersY);
+        data.putInt(CompactPlusNBTConstants.SUPER_HEATING_ELEMENTS, superHeatingElements);
+    }
+
+    @Override
+    public void readSustainedData(HolderLookup.Provider provider, CompoundTag data) {
+        super.readSustainedData(provider, data);
+        readShape(data);
+    }
+
+    private void readShape(CompoundTag data) {
+        int y = data.contains(CompactPlusNBTConstants.DISPERSERS_Y, Tag.TAG_INT) ? data.getInt(CompactPlusNBTConstants.DISPERSERS_Y) : dispersersY;
+        int count = data.contains(CompactPlusNBTConstants.SUPER_HEATING_ELEMENTS, Tag.TAG_INT) ? data.getInt(CompactPlusNBTConstants.SUPER_HEATING_ELEMENTS) : superHeatingElements;
+        setShape(y, count);
+    }
+
+    //The item a broken boiler drops keeps the shape in these components (the loot table copies them).
+    @Override
+    protected void collectImplicitComponents(@NotNull DataComponentMap.Builder builder) {
+        super.collectImplicitComponents(builder);
+        builder.set(CompactPlusDataComponents.DISPERSERS_Y, dispersersY);
+        builder.set(CompactPlusDataComponents.SUPER_HEATING_ELEMENTS, superHeatingElements);
+    }
+
+    @Override
+    protected void applyImplicitComponents(@NotNull BlockEntity.DataComponentInput input) {
+        //Set the shape before super fills the tanks from the item, so they already have the capacity they had when broken.
+        setShape(input.getOrDefault(CompactPlusDataComponents.DISPERSERS_Y, dispersersY), input.getOrDefault(CompactPlusDataComponents.SUPER_HEATING_ELEMENTS, superHeatingElements));
+        super.applyImplicitComponents(input);
+    }
+
+    @Override
+    public void removeComponentsFromTag(@NotNull CompoundTag tag) {
+        super.removeComponentsFromTag(tag);
+        tag.remove(CompactPlusNBTConstants.DISPERSERS_Y);
+        tag.remove(CompactPlusNBTConstants.SUPER_HEATING_ELEMENTS);
     }
 
     //以下パケット系統

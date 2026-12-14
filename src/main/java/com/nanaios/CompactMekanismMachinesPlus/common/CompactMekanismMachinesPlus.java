@@ -4,6 +4,7 @@ import com.nanaios.CompactMekanismMachinesPlus.common.network.CompactPlusPacketH
 import com.nanaios.CompactMekanismMachinesPlus.common.registries.CompactPlusBlocks;
 import com.nanaios.CompactMekanismMachinesPlus.common.registries.CompactPlusContainerTypes;
 import com.nanaios.CompactMekanismMachinesPlus.common.registries.CompactPlusCreativeTabs;
+import com.nanaios.CompactMekanismMachinesPlus.common.registries.CompactPlusDataComponents;
 import com.nanaios.CompactMekanismMachinesPlus.common.registries.CompactPlusTileEntityTypes;
 import mekanism.common.base.IModModule;
 import mekanism.common.lib.Version;
@@ -35,6 +36,7 @@ public class CompactMekanismMachinesPlus implements IModModule {
         CompactPlusCreativeTabs.CREATIVE_TABS.register(modEventBus);
         CompactPlusContainerTypes.CONTAINER_TYPES.register(modEventBus);
         CompactPlusTileEntityTypes.TILE_ENTITY_TYPES.register(modEventBus);
+        CompactPlusDataComponents.DATA_COMPONENTS.register(modEventBus);
 
         versionNumber = new Version(modContainer);
         packetHandler = new CompactPlusPacketHandler(modEventBus,versionNumber);
