@@ -23,7 +23,9 @@
                 "mekanism:energy",
                 "mekanism:items",
                 "mekanism:chemicals",
-                "mekanism:fluids"
+                "mekanism:fluids",
+                "compactmekanismmachinesplus:dispersers_y",
+                "compactmekanismmachinesplus:super_heating_elements"
               ],
               "source": "block_entity"
             }
