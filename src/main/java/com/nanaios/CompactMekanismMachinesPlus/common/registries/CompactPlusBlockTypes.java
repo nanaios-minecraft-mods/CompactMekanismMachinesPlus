@@ -24,7 +24,7 @@ public class CompactPlusBlockTypes {
 
     static {
         COMPACT_FUSION_REACTOR = Generator.GeneratorBuilder.createGenerator(() ->CompactPlusTileEntityTypes.COMPACT_FISSION_REACTOR, GeneratorsLang.DESCRIPTION_FUSION_REACTOR_CONTROLLER)
-                .withEnergyConfig(() -> MekanismGeneratorsConfig.generators.fusionEnergyCapacity.get())
+                .withEnergyConfig(() -> TileEntityCompactFusionReactor.MAX_ENERGY)
                 .withGui(() -> CompactPlusContainerTypes.COMPACT_FUSION_REACTOR, GeneratorsLang.FUSION_REACTOR)
                 .withSound(GeneratorsSounds.FUSION_REACTOR)
                 .withSupportedUpgrades(EnumSet.of(Upgrade.MUFFLING))

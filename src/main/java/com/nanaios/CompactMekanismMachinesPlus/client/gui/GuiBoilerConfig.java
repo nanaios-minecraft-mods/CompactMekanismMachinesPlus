@@ -19,6 +19,7 @@ import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.UnitDisplayUtils;
 import mekanism.common.util.text.InputValidator;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
 import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.NotNull;
 
@@ -59,11 +60,11 @@ public class GuiBoilerConfig extends GuiCompactBase<TileEntityCompactThermoelect
         renderTitleText(poseStack);
 
         drawString(poseStack, CompactPlusLang.DISPERSERS_Y.translate(tile.getDispersersY()), 8,26,titleTextColor());
-        drawString(poseStack ,Component.literal("1 <"),8,43,titleTextColor());
-        drawString(poseStack ,Component.literal("< " + TileEntityCompactThermoelectricBoiler.BOILER_HEIGHT),58,43,titleTextColor());
+        drawString(poseStack ,new TextComponent("1 <"),8,43,titleTextColor());
+        drawString(poseStack ,new TextComponent("< " + TileEntityCompactThermoelectricBoiler.BOILER_HEIGHT),58,43,titleTextColor());
         drawString(poseStack, MekanismLang.BOILER_HEATERS.translate(tile.getSuperHeatingElements()), 8,76,titleTextColor());
-        drawString(poseStack ,Component.literal("0 ≦"),8,93,titleTextColor());
-        drawString(poseStack ,Component.literal("≦ " + tile.maxSuperHeatingElements),78,93,titleTextColor());
+        drawString(poseStack ,new TextComponent("0 ≦"),8,93,titleTextColor());
+        drawString(poseStack ,new TextComponent("≦ " + tile.maxSuperHeatingElements),78,93,titleTextColor());
 
         super.drawForegroundText(poseStack, mouseX, mouseY);
     }

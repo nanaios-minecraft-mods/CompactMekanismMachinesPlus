@@ -36,6 +36,9 @@ import org.jetbrains.annotations.NotNull;
 
 public class TileEntityCompactSPS extends TileEntityCompactPlusBase {
 
+    //Mekanism 10.2 (MC 1.18.2) has no config option for this, so use the value that later versions use as the default
+    private static final long MAX_OUTPUT_GAS = 1_000;
+
     @ContainerSync
     public IGasTank inputTank;
 
@@ -213,7 +216,7 @@ public class TileEntityCompactSPS extends TileEntityCompactPlusBase {
                 listener
         ));
 
-        builder.addTank(outputTank = VariableCapacityChemicalTankBuilder.GAS.output(() -> MekanismConfig.general.spsOutputTankCapacity.get(), gas -> gas == MekanismGases.ANTIMATTER.get() ,listener));
+        builder.addTank(outputTank = VariableCapacityChemicalTankBuilder.GAS.output(() -> MAX_OUTPUT_GAS, gas -> gas == MekanismGases.ANTIMATTER.get() ,listener));
         return builder.build();
     }
 
