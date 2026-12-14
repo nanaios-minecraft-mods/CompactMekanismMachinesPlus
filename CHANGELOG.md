@@ -7,7 +7,7 @@
 0.4.1 までの履歴は Modrinth・CurseForge の各バージョンのページにあります。
 -->
 
-## Unreleased
+## 0.4.2
 
 - Fixed water and superheated coolant disappearing from the Thermoelectric Boiler.
 - Fixed the Thermoelectric Boiler's shape resetting to the default when it is broken and placed again. Configuration Cards now copy the boiler's shape too.
