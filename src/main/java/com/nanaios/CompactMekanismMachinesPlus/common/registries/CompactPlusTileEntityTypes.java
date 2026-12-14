@@ -18,24 +18,24 @@ public class CompactPlusTileEntityTypes {
     public static final TileEntityTypeRegistryObject<TileEntityCompactThermoelectricBoiler> COMPACT_THERMOELECTRIC_BOILER;
 
     static {
+        //Note: Capabilities.EVAPORATION_SOLAR must not be registered here. withSimple hands out the tile itself,
+        // and none of these tiles implement IEvaporationSolar, so a Thermal Evaporation Plant with one of them on a
+        // solar corner crashed the server every tick with a ClassCastException.
         COMPACT_FISSION_REACTOR = TILE_ENTITY_TYPES.mekBuilder(CompactPlusBlocks.COMPACT_FUSION_REACTOR,TileEntityCompactFusionReactor::new)
                 .clientTicker(TileEntityMekanism::tickClient)
                 .serverTicker(TileEntityMekanism::tickServer)
                 .withSimple(Capabilities.CONFIG_CARD)
-                .withSimple(Capabilities.EVAPORATION_SOLAR)
                 .withSimple(Capabilities.LASER_RECEPTOR)
                 .build();
         COMPACT_SPS = TILE_ENTITY_TYPES.mekBuilder(CompactPlusBlocks.COMPACT_SPS,TileEntityCompactSPS::new)
                 .clientTicker(TileEntityMekanism::tickClient)
                 .serverTicker(TileEntityMekanism::tickServer)
                 .withSimple(Capabilities.CONFIG_CARD)
-                .withSimple(Capabilities.EVAPORATION_SOLAR)
                 .build();
         COMPACT_THERMOELECTRIC_BOILER = TILE_ENTITY_TYPES.mekBuilder(CompactPlusBlocks.COMPACT_THERMOELECTRIC_BOILER, TileEntityCompactThermoelectricBoiler::new)
                 .clientTicker(TileEntityMekanism::tickClient)
                 .serverTicker(TileEntityMekanism::tickServer)
                 .withSimple(Capabilities.CONFIG_CARD)
-                .withSimple(Capabilities.EVAPORATION_SOLAR)
                 .build();
     }
 }

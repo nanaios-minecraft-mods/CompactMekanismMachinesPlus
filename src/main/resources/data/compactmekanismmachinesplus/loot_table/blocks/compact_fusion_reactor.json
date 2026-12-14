@@ -22,7 +22,8 @@
                 "mekanism:upgrades",
                 "mekanism:energy",
                 "mekanism:items",
-                "mekanism:chemicals"
+                "mekanism:chemicals",
+                "mekanism:fluids"
               ],
               "source": "block_entity"
             }
