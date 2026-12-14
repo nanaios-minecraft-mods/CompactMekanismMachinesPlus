@@ -22,7 +22,10 @@
                 "mekanism:upgrades",
                 "mekanism:energy",
                 "mekanism:items",
-                "mekanism:chemicals"
+                "mekanism:chemicals",
+                "mekanism:fluids",
+                "compactmekanismmachinesplus:dispersers_y",
+                "compactmekanismmachinesplus:super_heating_elements"
               ],
               "source": "block_entity"
             }
