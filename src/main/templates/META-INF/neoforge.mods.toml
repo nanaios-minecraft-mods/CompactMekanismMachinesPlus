@@ -72,6 +72,22 @@ versionRange = "${minecraft_version_range}"
 ordering = "NONE"
 side = "BOTH"
 
+# Mekanism and Mekanism: Generators are hard requirements: without them the game stopped with a NoClassDefFoundError
+# instead of telling the player which mod is missing. AFTER makes sure Mekanism's registries are set up before ours.
+[[dependencies."${mod_id}"]]
+modId = "mekanism"
+type = "required"
+versionRange = "[10.7.0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId = "mekanismgenerators"
+type = "required"
+versionRange = "[10.7.0,)"
+ordering = "AFTER"
+side = "BOTH"
+
 # Features are specific properties of the game environment, that you may want to declare you require. This example declares
 # that your mod requires GL version 3.2 or higher. Other features will be added. They are side aware so declaring this won't
 # stop your mod loading on the server for example.
