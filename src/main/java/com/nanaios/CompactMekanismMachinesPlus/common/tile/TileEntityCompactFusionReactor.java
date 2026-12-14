@@ -481,6 +481,7 @@ public class TileEntityCompactFusionReactor extends TileEntityCompactPlusBase im
         return builder.build();
     }
 
+    @Override
     public IHeatCapacitorHolder getInitialHeatCapacitors(IContentsListener listener, CachedAmbientTemperature ambientTemperature){
         HeatCapacitorHelper builder = HeatCapacitorHelper.forSide(this::getDirection);
         builder.addCapacitor(heatCapacitor = VariableHeatCapacitor.create(caseHeatCapacity, TileEntityCompactFusionReactor::getInverseConductionCoefficient, () -> inverseInsulation, () -> biomeAmbientTemp, listener));
