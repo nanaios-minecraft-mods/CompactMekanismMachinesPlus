@@ -135,6 +135,13 @@ repositories {
         name "ModMaven"
         url "https://modmaven.dev"
     }
+    maven {
+        name "CurseMaven"
+        url "https://cursemaven.com"
+        content {
+            includeGroup "curse.maven"
+        }
+    }
 }
 
 dependencies {
@@ -147,6 +154,9 @@ dependencies {
     runtimeOnly fg.deobf("mekanism:Mekanism:${mekanism_version}:additions")// Mekanism: Additions
     implementation fg.deobf("mekanism:Mekanism:${mekanism_version}:generators")// Mekanism: Generators
     runtimeOnly fg.deobf("mekanism:Mekanism:${mekanism_version}:tools")// Mekanism: Tools
+
+    // Mekanism: Neutron Activator 1.2.3 (for MC 1.18.2). Optional at runtime; see common/mixin
+    implementation fg.deobf("curse.maven:mekanism-neutron-activator-1326550:6882871")
 
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 
