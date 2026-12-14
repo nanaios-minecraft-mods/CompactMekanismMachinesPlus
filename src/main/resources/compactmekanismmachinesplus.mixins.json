@@ -3,7 +3,9 @@
   "minVersion": "0.8",
   "package": "com.nanaios.CompactMekanismMachinesPlus.common.mixin",
   "compatibilityLevel": "JAVA_17",
+  "plugin": "com.nanaios.CompactMekanismMachinesPlus.common.mixin.MekanismNeutronActivatorMixinConfig",
   "mixins": [
+    "MixinTileEntityFusionNeutronActivator"
   ],
   "client": [],
   "injectors": {

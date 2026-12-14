@@ -69,14 +69,14 @@ description='''${mod_description}'''
 [[dependencies.${mod_id}]]
 modId="mekanism"
 mandatory=true
-versionRange="[10.3.9,)"
+versionRange="[10.2.5,)"
 ordering="AFTER"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
 modId="mekanismgenerators"
 mandatory=true
-versionRange="[10.3.9,)"
+versionRange="[10.2.5,)"
 ordering="AFTER"
 side="BOTH"
 

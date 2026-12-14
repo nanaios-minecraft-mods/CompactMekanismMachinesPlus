@@ -28,11 +28,11 @@ public class CompactMekanismMachinesPlus implements IModModule {
 
     private final CompactPlusPacketHandler packetHandler;
 
-    @SuppressWarnings("removal")
-    public  CompactMekanismMachinesPlus(FMLJavaModLoadingContext context) {
+    public CompactMekanismMachinesPlus() {
         instance = this;
 
-        IEventBus modEventBus = context.getModEventBus();
+        //Forge 40 (MC 1.18.2) only calls a mod constructor that takes no arguments
+        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 
         //listenerを登録
         modEventBus.addListener(this::commonSetup);
