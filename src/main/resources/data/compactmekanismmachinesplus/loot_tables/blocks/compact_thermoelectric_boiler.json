@@ -36,6 +36,11 @@
                 },
                 {
                   "op": "replace",
+                  "source": "dispersersY",
+                  "target": "mekData.dispersersY"
+                },
+                {
+                  "op": "replace",
                   "source": "EnergyContainers",
                   "target": "mekData.EnergyContainers"
                 },
@@ -53,6 +58,11 @@
                   "op": "replace",
                   "source": "Items",
                   "target": "mekData.Items"
+                },
+                {
+                  "op": "replace",
+                  "source": "superHeatingElements",
+                  "target": "mekData.superHeatingElements"
                 }
               ],
               "source": "block_entity"
