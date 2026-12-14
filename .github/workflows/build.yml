@@ -1,0 +1,59 @@
+# ビルドの確認
+#
+# 1.19.2 ブランチへの push と、1.19.2 ブランチ宛ての Pull Request でビルドが通るかを確かめます。
+# 公開はしません（公開は publish.yml が release/1.19.2 への push で行います）。
+name: Build
+
+on:
+  push:
+    branches:
+      - '1.19.2'
+  pull_request:
+    branches:
+      - '1.19.2'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Read the Gradle version
+        id: gradle
+        run: |
+          version="$(tr -d '\r' < gradle/wrapper/gradle-wrapper.properties | sed -nE 's#^distributionUrl=.*/gradle-(.+)-(bin|all)\.zip$#\1#p')"
+          if [ -z "$version" ]; then
+            echo "::error::Gradle のバージョンを読み取れませんでした。"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: ${{ steps.gradle.outputs.version }}
+
+      - name: Build
+        run: gradle build
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jar
+          path: build/libs/*.jar
+          if-no-files-found: error
