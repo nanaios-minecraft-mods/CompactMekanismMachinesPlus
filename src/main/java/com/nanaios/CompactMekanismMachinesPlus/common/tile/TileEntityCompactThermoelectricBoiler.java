@@ -271,17 +271,16 @@ public class TileEntityCompactThermoelectricBoiler extends TileEntityConfigurabl
     }
 
     public void setSuperHeatingElements(int count) {
-        if(count > maxSuperHeatingElements || superHeatingElements > maxSuperHeatingElements ) {
-            superHeatingElements = maxSuperHeatingElements;
-        } else {
-            superHeatingElements = count;
-        }
+        superHeatingElements = Mth.clamp(count, 0, maxSuperHeatingElements);
 
         setVolumes();
     }
     public void setDispersersY(int y) {
-        dispersersY = y;
+        dispersersY = Mth.clamp(y, MIN_DISPERSERS_Y, MAX_DISPERSERS_Y);
         maxSuperHeatingElements = 256 * (dispersersY - 2);
+        //Lowering the dispersers shrinks the room for heating elements. Without this clamp the old element count stayed,
+        // the water volume went negative, and the water and heated coolant in the tanks were deleted.
+        superHeatingElements = Math.min(superHeatingElements, maxSuperHeatingElements);
 
         setVolumes();
     }
@@ -307,10 +306,14 @@ public class TileEntityCompactThermoelectricBoiler extends TileEntityConfigurabl
     //以下保存系統
     @Override
     public void load(@NotNull CompoundTag tag) {
-
-        super.load(tag);
+        //Restore the boiler shape before super loads the tank contents, so the tanks already have their saved capacity.
+        // Restoring it afterward went through the default shape (y = 16, 256 elements) and cut the stored water and
+        // heated coolant down to that shape's capacity on every world or chunk load.
         NBTUtils.setIntIfPresent(tag,CompactPlusNBTConstants.DISPERSERS_Y,this::setDispersersY);
         NBTUtils.setIntIfPresent(tag,CompactPlusNBTConstants.SUPER_HEATING_ELEMENTS,this::setSuperHeatingElements);
+
+        super.load(tag);
+
         NBTUtils.setFloatIfPresent(tag, NBTConstants.SCALE, scale -> prevWaterScale = scale);
         NBTUtils.setFloatIfPresent(tag, NBTConstants.SCALE_ALT, scale -> prevSteamScale = scale);
 
