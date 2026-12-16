@@ -1,0 +1,25 @@
+# ビルドの確認（中身は nanaios-minecraft-mods/mod-ci の共通ワークフロー）
+#
+# MC バージョン名のブランチ（1.20.1 など）への push と、すべての PR でビルドします。公開はしません。
+# release/* 宛ての PR では、公開前のチェック（ブランチ名、公開済みかどうか、CHANGELOG）もします。
+name: Build
+
+on:
+  push:
+    branches:
+      - '[0-9]*'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    uses: nanaios-minecraft-mods/mod-ci/.github/workflows/build.yml@v1
+    with:
+      modrinth-id: rvrv6HY4
