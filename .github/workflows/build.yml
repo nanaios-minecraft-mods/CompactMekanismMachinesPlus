@@ -1,16 +1,14 @@
-# ビルドの確認
+# ビルドの確認（中身は nanaios-minecraft-mods/mod-ci の共通ワークフロー）
 #
-# 1.21.1 ブランチへの push と、1.21.1 ブランチ宛ての Pull Request でビルドが通るかを確かめます。
-# 公開はしません（公開は publish.yml が release/1.21.1 への push で行います）。
+# MC バージョン名のブランチ（1.20.1 など）への push と、すべての PR でビルドします。公開はしません。
+# release/* 宛ての PR では、公開前のチェック（ブランチ名、公開済みかどうか、CHANGELOG）もします。
 name: Build
 
 on:
   push:
     branches:
-      - '1.21.1'
+      - '[0-9]*'
   pull_request:
-    branches:
-      - '1.21.1'
   workflow_dispatch:
 
 permissions:
@@ -22,38 +20,6 @@ concurrency:
 
 jobs:
   build:
-    name: Build
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - name: Read the Gradle version
-        id: gradle
-        run: |
-          version="$(tr -d '\r' < gradle/wrapper/gradle-wrapper.properties | sed -nE 's#^distributionUrl=.*/gradle-(.+)-(bin|all)\.zip$#\1#p')"
-          if [ -z "$version" ]; then
-            echo "::error::Gradle のバージョンを読み取れませんでした。"
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
-
-      - uses: gradle/actions/setup-gradle@v6
-        with:
-          gradle-version: ${{ steps.gradle.outputs.version }}
-
-      - name: Build
-        run: gradle build
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: jar
-          path: build/libs/*.jar
-          if-no-files-found: error
+    uses: nanaios-minecraft-mods/mod-ci/.github/workflows/build.yml@v1
+    with:
+      modrinth-id: rvrv6HY4
